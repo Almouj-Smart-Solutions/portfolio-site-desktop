@@ -39,9 +39,12 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=min
 
+  # Optional auto-SSH deploy. Live site is at ~/sites/portfolio (not /opt).
+  # Keep continue-on-error so a SSH timeout never blocks the published image.
   deploy:
     needs: publish
     runs-on: ubuntu-latest
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v5
 
@@ -67,33 +70,40 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           source: deploy/docker-compose.yml,deploy/Caddyfile
-          target: /opt/portfolio
+          target: /home/${{ secrets.VPS_USER }}/sites/portfolio
           strip_components: 1
+          timeout: 60s
 
       - name: Pull and restart
         if: steps.gate.outputs.enabled == 'true'
         uses: appleboy/ssh-action@v1.2.0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          IMAGE: ${{ needs.publish.outputs.image }}:${{ github.sha }}
+          IMAGE: ${{ needs.publish.outputs.image }}:latest
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          command_timeout: 10m
           envs: GH_TOKEN,IMAGE
           script: |
             set -eu
-            cd /opt/portfolio
+            cd ~/sites/portfolio
             if [ ! -f .env ]; then
-              printf 'IMAGE=%s\nSITE_DOMAIN=:80\n' "$IMAGE" > .env
+              printf 'IMAGE=%s\nSITE_DOMAIN=:80\nSEED_FORCE=\n' "$IMAGE" > .env
             else
               if grep -q '^IMAGE=' .env; then
                 sed -i "s|^IMAGE=.*|IMAGE=${IMAGE}|" .env
               else
                 echo "IMAGE=${IMAGE}" >> .env
               fi
+              if grep -q '^SEED_FORCE=' .env; then
+                sed -i 's|^SEED_FORCE=.*|SEED_FORCE=|' .env
+              else
+                echo 'SEED_FORCE=' >> .env
+              fi
             fi
             echo "$GH_TOKEN" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-            docker compose pull
-            docker compose up -d
+            docker compose pull web
+            SEED_FORCE= docker compose up -d --force-recreate --no-build web
             docker image prune -f
