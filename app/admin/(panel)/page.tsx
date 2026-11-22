@@ -22,7 +22,7 @@ export default async function AdminDashboardPage() {
       href: "/admin/about",
       kicker: "Biography",
       title: "About",
-      text: "Edit the biography and theory labels.",
+      text: "Edit biography, theories, and line spacing.",
       stat: null,
       accent: "pink",
     },

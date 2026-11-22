@@ -37,27 +37,36 @@ export function accentColor(value: string | null | undefined, fallback: string) 
   return value && /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
 }
 
+function withSpacing<T extends { spacingAfter: number }>(rows: T[]) {
+  return rows.map((row) => ({
+    ...row,
+    spacingAfter: Number.isFinite(row.spacingAfter) ? row.spacingAfter : 0.95,
+  }));
+}
+
 async function loadPortfolioContent(): Promise<PortfolioContent> {
-  const [about, education, research, awards, experience, projects, footer, site] = await Promise.all([
-    prisma.aboutContent.findUnique({ where: { id: 1 } }),
-    prisma.cvEducation.findMany({ orderBy: { position: "asc" } }),
-    prisma.cvResearchInterest.findMany({ orderBy: { position: "asc" } }),
-    prisma.cvAward.findMany({ orderBy: { position: "asc" } }),
-    prisma.cvExperience.findMany({ orderBy: { position: "asc" } }),
-    prisma.project.findMany({
-      where: { published: true },
-      include: { images: { orderBy: { order: "asc" } } },
-      orderBy: { order: "asc" },
-    }),
-    prisma.footerContent.findUnique({
-      where: { id: 1 },
-      include: {
-        links: { orderBy: { order: "asc" } },
-        downloads: { orderBy: { order: "asc" } },
-      },
-    }),
-    prisma.siteSettings.findUnique({ where: { id: 1 } }),
-  ]);
+  const [about, education, research, awards, experience, cvSettings, projects, footer, site] =
+    await Promise.all([
+      prisma.aboutContent.findUnique({ where: { id: 1 } }),
+      prisma.cvEducation.findMany({ orderBy: { position: "asc" } }),
+      prisma.cvResearchInterest.findMany({ orderBy: { position: "asc" } }),
+      prisma.cvAward.findMany({ orderBy: { position: "asc" } }),
+      prisma.cvExperience.findMany({ orderBy: { position: "asc" } }),
+      prisma.cvSettings.findUnique({ where: { id: 1 } }),
+      prisma.project.findMany({
+        where: { published: true },
+        include: { images: { orderBy: { order: "asc" } } },
+        orderBy: { order: "asc" },
+      }),
+      prisma.footerContent.findUnique({
+        where: { id: 1 },
+        include: {
+          links: { orderBy: { order: "asc" } },
+          downloads: { orderBy: { order: "asc" } },
+        },
+      }),
+      prisma.siteSettings.findUnique({ where: { id: 1 } }),
+    ]);
 
   const projectViews: WorkProjectView[] = projects.map((project) => ({
     slug: project.slug,
@@ -89,14 +98,27 @@ async function loadPortfolioContent(): Promise<PortfolioContent> {
     images: project.images.map((image) => image.url),
   }));
 
+  const aboutHtml = DOMPurify.sanitize(about?.bioHtml ?? "", {
+    ADD_ATTR: ["style", "target", "rel"],
+  });
+
   return {
-    aboutHtml: DOMPurify.sanitize(about?.bioHtml ?? "", {
-      ADD_ATTR: ["style", "target", "rel"],
-    }),
-    education,
-    research,
-    awards,
-    experience,
+    aboutHtml,
+    about: {
+      html: aboutHtml,
+      lineHeight: about?.lineHeight ?? 1.52,
+      paragraphSpacing: about?.paragraphSpacing ?? 0.75,
+    },
+    education: withSpacing(education),
+    research: withSpacing(research),
+    awards: withSpacing(awards),
+    experience: withSpacing(experience),
+    cvSettings: {
+      educationTitle: cvSettings?.educationTitle || "EDUCATION",
+      researchTitle: cvSettings?.researchTitle || "RESEARCH INTEREST(S)",
+      awardsTitle: cvSettings?.awardsTitle || "AWARD and HONOR",
+      experienceTitle: cvSettings?.experienceTitle || "PROFESSIONAL EXPERIENCE",
+    },
     projects: projectViews,
     footer: footer
       ? {

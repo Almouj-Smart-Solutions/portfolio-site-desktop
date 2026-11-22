@@ -1,18 +1,20 @@
 .aboutContainer {
+  --about-line-height: 1.52;
+  --about-paragraph-spacing: 0.75em;
   display: flex;
   flex-direction: column;
   background: transparent;
   font-family: var(--font-fira), "Fira Sans", system-ui, sans-serif;
   font-size: 12px;
-  line-height: 1.52;
+  line-height: var(--about-line-height);
   color: #1a1a1a;
   user-select: text;
 }
 
 .paragraph {
-  margin: 0 0 12px 0;
+  margin: 0 0 var(--about-paragraph-spacing) 0;
   font-size: 12px;
-  line-height: 1.52;
+  line-height: var(--about-line-height);
   color: #1a1a1a;
   font-weight: 400;
   letter-spacing: -0.005em;
@@ -23,9 +25,9 @@
 }
 
 .aboutContainer :global(p) {
-  margin: 0 0 12px 0;
+  margin: 0 0 var(--about-paragraph-spacing) 0;
   font-size: 12px;
-  line-height: 1.52;
+  line-height: var(--about-line-height);
   color: #1a1a1a;
   font-weight: 400;
   letter-spacing: -0.005em;

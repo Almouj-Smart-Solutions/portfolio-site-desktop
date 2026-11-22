@@ -1,7 +1,17 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { parseSpacing } from "@/lib/admin-spacing";
 import { prisma } from "@/lib/db";
 import { revalidatePortfolio } from "@/lib/revalidate-portfolio";
+
+function fields(body: Record<string, unknown>, position?: number) {
+  return {
+    title: String(body.title ?? ""),
+    description: String(body.description ?? ""),
+    spacingAfter: parseSpacing(body.spacingAfter),
+    ...(position !== undefined ? { position } : {}),
+  };
+}
 
 export async function GET() {
   const session = await auth();
@@ -14,9 +24,7 @@ export async function POST(request: Request) {
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const body = await request.json();
   const count = await prisma.cvResearchInterest.count();
-  const item = await prisma.cvResearchInterest.create({
-    data: { title: body.title, description: body.description, position: count },
-  });
+  const item = await prisma.cvResearchInterest.create({ data: fields(body, count) });
   revalidatePortfolio();
   return NextResponse.json(item, { status: 201 });
 }
@@ -25,8 +33,13 @@ export async function PUT(request: Request) {
   const session = await auth();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const body = await request.json();
-  const { id, ...data } = body;
-  const item = await prisma.cvResearchInterest.update({ where: { id }, data });
+  const item = await prisma.cvResearchInterest.update({
+    where: { id: Number(body.id) },
+    data: {
+      ...fields(body),
+      ...(typeof body.position === "number" ? { position: body.position } : {}),
+    },
+  });
   revalidatePortfolio();
   return NextResponse.json(item);
 }

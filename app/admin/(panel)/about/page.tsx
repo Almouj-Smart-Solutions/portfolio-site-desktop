@@ -1,14 +1,15 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { CSSProperties, FormEvent, useEffect, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { TextStyleKit } from "@tiptap/extension-text-style";
 import Link from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
+import SpacingInput from "@/components/admin/SpacingInput";
 import { adminJson } from "@/lib/admin-fetch";
 
-type Theory = { label: string; color: string };
+type Theory = { label: string; color: string; spacingAfter: number };
 
 const fonts = ["Fira Sans", "Times New Roman", "Georgia", "Arial", "system-ui"];
 const sizes = ["12px", "14px", "16px", "18px", "24px"];
@@ -18,6 +19,8 @@ export default function AboutAdminPage() {
   const [htmlMode, setHtmlMode] = useState(false);
   const [html, setHtml] = useState("");
   const [theories, setTheories] = useState<Theory[]>([]);
+  const [lineHeight, setLineHeight] = useState(1.52);
+  const [paragraphSpacing, setParagraphSpacing] = useState(0.75);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -44,11 +47,24 @@ export default function AboutAdminPage() {
 
   useEffect(() => {
     let cancelled = false;
-    adminJson<{ bioHtml: string; theories: Theory[] }>("/api/admin/about")
+    adminJson<{
+      bioHtml: string;
+      lineHeight?: number;
+      paragraphSpacing?: number;
+      theories: Theory[];
+    }>("/api/admin/about")
       .then((data) => {
         if (cancelled) return;
         setHtml(data.bioHtml || "");
-        setTheories(data.theories.map((theory) => ({ label: theory.label, color: theory.color })));
+        setLineHeight(data.lineHeight ?? 1.52);
+        setParagraphSpacing(data.paragraphSpacing ?? 0.75);
+        setTheories(
+          data.theories.map((theory) => ({
+            label: theory.label,
+            color: theory.color,
+            spacingAfter: theory.spacingAfter ?? 0.55,
+          })),
+        );
         editor?.commands.setContent(data.bioHtml || "");
         setReady(true);
       })
@@ -167,7 +183,12 @@ export default function AboutAdminPage() {
     setStatus("");
     const bioHtml = htmlMode ? html : editor?.getHTML() ?? html;
     try {
-      await adminJson("/api/admin/about", "PUT", { bioHtml, theories });
+      await adminJson("/api/admin/about", "PUT", {
+        bioHtml,
+        theories,
+        lineHeight,
+        paragraphSpacing,
+      });
       setStatus("Saved.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Save failed.");
@@ -182,7 +203,26 @@ export default function AboutAdminPage() {
     <form className="admin-stack" onSubmit={onSave}>
       <div>
         <h1 className="admin-title">About</h1>
-        <p className="admin-lead">Edit the biography. Colors, italics, and underlines are stored as HTML.</p>
+        <p className="admin-lead">
+          Edit the biography, theory labels, line height, and paragraph spacing.
+        </p>
+      </div>
+
+      <div className="admin-card admin-stack">
+        <strong>Line spacing</strong>
+        <SpacingInput
+          label="Line height"
+          value={lineHeight}
+          onChange={setLineHeight}
+          min={1}
+          max={3}
+          unit=""
+        />
+        <SpacingInput
+          label="Space after paragraphs"
+          value={paragraphSpacing}
+          onChange={setParagraphSpacing}
+        />
       </div>
 
       <div className="admin-row">
@@ -354,50 +394,74 @@ export default function AboutAdminPage() {
         </div>
         <div>
           <p className="admin-muted">Preview</p>
-          <div className="admin-preview" dangerouslySetInnerHTML={{ __html: ready ? preview : "" }} />
+          <div
+            className="admin-preview"
+            style={
+              {
+                lineHeight,
+                ["--about-line-height"]: String(lineHeight),
+                ["--about-paragraph-spacing"]: `${paragraphSpacing}em`,
+              } as CSSProperties
+            }
+            dangerouslySetInnerHTML={{ __html: ready ? preview : "" }}
+          />
         </div>
       </div>
 
       <section className="admin-stack">
         <h2>Theories</h2>
         {theories.map((theory, index) => (
-          <div className="admin-row" key={index}>
-            <label className="admin-field" style={{ flex: 1 }}>
-              Label
-              <input
-                value={theory.label}
-                onChange={(event) => {
-                  const next = [...theories];
-                  next[index] = { ...theory, label: event.target.value };
-                  setTheories(next);
-                }}
-              />
-            </label>
-            <label className="admin-field">
-              Color
-              <select
-                value={theory.color}
-                onChange={(event) => {
-                  const next = [...theories];
-                  next[index] = { ...theory, color: event.target.value };
-                  setTheories(next);
-                }}
+          <div className="admin-card admin-stack" key={index}>
+            <div className="admin-row">
+              <label className="admin-field" style={{ flex: 1 }}>
+                Label
+                <input
+                  value={theory.label}
+                  onChange={(event) => {
+                    const next = [...theories];
+                    next[index] = { ...theory, label: event.target.value };
+                    setTheories(next);
+                  }}
+                />
+              </label>
+              <label className="admin-field">
+                Color
+                <select
+                  value={theory.color}
+                  onChange={(event) => {
+                    const next = [...theories];
+                    next[index] = { ...theory, color: event.target.value };
+                    setTheories(next);
+                  }}
+                >
+                  <option value="pink">pink</option>
+                  <option value="orange">orange</option>
+                  <option value="green">green</option>
+                </select>
+              </label>
+              <button
+                className="admin-btn danger"
+                type="button"
+                onClick={() => setTheories(theories.filter((_, itemIndex) => itemIndex !== index))}
               >
-                <option value="pink">pink</option>
-                <option value="orange">orange</option>
-                <option value="green">green</option>
-              </select>
-            </label>
-            <button
-              className="admin-btn danger"
-              type="button"
-              onClick={() => setTheories(theories.filter((_, itemIndex) => itemIndex !== index))}
-            >
-              Remove
-            </button>
+                Remove
+              </button>
+            </div>
+            <SpacingInput
+              value={theory.spacingAfter}
+              onChange={(nextValue) => {
+                const next = [...theories];
+                next[index] = { ...theory, spacingAfter: nextValue };
+                setTheories(next);
+              }}
+            />
           </div>
         ))}
-        <button className="admin-btn" type="button" onClick={() => setTheories([...theories, { label: "", color: "pink" }])}>
+        <button
+          className="admin-btn"
+          type="button"
+          onClick={() => setTheories([...theories, { label: "", color: "pink", spacingAfter: 0.55 }])}
+        >
           Add theory
         </button>
       </section>

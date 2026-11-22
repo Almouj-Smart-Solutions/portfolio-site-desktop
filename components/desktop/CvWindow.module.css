@@ -36,7 +36,7 @@
 .entryList {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0;
 }
 
 .entryRow {
@@ -81,7 +81,7 @@
 .researchList {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0;
 }
 
 .researchItem {

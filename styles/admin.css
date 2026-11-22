@@ -274,6 +274,41 @@
   cursor: grab;
 }
 
+.admin-sortable {
+  position: relative;
+}
+
+.admin-sortable.is-dragging {
+  opacity: 0.55;
+  outline: 1px dashed rgba(244, 52, 84, 0.55);
+}
+
+.admin-sortable-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #cfcfcf;
+  cursor: grab;
+  letter-spacing: 0.08em;
+  user-select: none;
+}
+
+.admin-drag-handle:active {
+  cursor: grabbing;
+}
+
 .admin-error {
   color: #ffb4c0;
   margin: 0;
@@ -340,7 +375,8 @@
 }
 
 .admin-preview p {
-  margin: 0 0 12px;
+  margin: 0 0 var(--about-paragraph-spacing, 0.75em) 0;
+  line-height: var(--about-line-height, 1.52);
 }
 
 .admin-preview em {

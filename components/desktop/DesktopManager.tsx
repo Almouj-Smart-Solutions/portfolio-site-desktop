@@ -291,7 +291,11 @@ export default function DesktopManager({
         onMaximize={() => maximizeWindow("about")}
         onFocus={() => focusWindow("about")}
       >
-        <AboutWindow html={content.aboutHtml} />
+        <AboutWindow
+          html={content.about?.html ?? content.aboutHtml}
+          lineHeight={content.about?.lineHeight}
+          paragraphSpacing={content.about?.paragraphSpacing}
+        />
       </MacWindow>
 
       {/* CV Window */}
@@ -316,6 +320,7 @@ export default function DesktopManager({
           research={content.research}
           awards={content.awards}
           experience={content.experience}
+          settings={content.cvSettings}
         />
       </MacWindow>
 

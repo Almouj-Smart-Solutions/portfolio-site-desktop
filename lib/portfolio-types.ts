@@ -3,12 +3,14 @@ export type EducationEntry = {
   dateRange: string;
   degree: string;
   institution: string;
+  spacingAfter: number;
 };
 
 export type ResearchEntry = {
   id: number;
   title: string;
   description: string;
+  spacingAfter: number;
 };
 
 export type AwardEntry = {
@@ -16,6 +18,7 @@ export type AwardEntry = {
   year: string;
   title: string;
   description: string;
+  spacingAfter: number;
 };
 
 export type ExperienceEntry = {
@@ -23,6 +26,20 @@ export type ExperienceEntry = {
   dateRange: string;
   organization: string;
   location: string;
+  spacingAfter: number;
+};
+
+export type CvSettingsView = {
+  educationTitle: string;
+  researchTitle: string;
+  awardsTitle: string;
+  experienceTitle: string;
+};
+
+export type AboutView = {
+  html: string;
+  lineHeight: number;
+  paragraphSpacing: number;
 };
 
 import type { ProjectLayout } from "@/lib/project-layout";
@@ -87,10 +104,12 @@ export type SiteView = {
 
 export type PortfolioContent = {
   aboutHtml: string;
+  about: AboutView;
   education: EducationEntry[];
   research: ResearchEntry[];
   awards: AwardEntry[];
   experience: ExperienceEntry[];
+  cvSettings: CvSettingsView;
   projects: WorkProjectView[];
   footer: FooterView;
   site: SiteView;

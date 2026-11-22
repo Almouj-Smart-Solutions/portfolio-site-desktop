@@ -20,39 +20,53 @@ model SiteSettings {
 
 // ── About section ───────────────────────────────────────────────────────────
 model AboutContent {
-  id      Int    @id @default(1)
-  bioHtml String @default("")
+  id               Int    @id @default(1)
+  bioHtml          String @default("")
+  lineHeight       Float  @default(1.52)
+  paragraphSpacing Float  @default(0.75)
 }
 
 model AboutTheory {
-  id       Int    @id @default(autoincrement())
-  label    String
-  color    String
-  position Int    @default(0)
+  id           Int    @id @default(autoincrement())
+  label        String
+  color        String
+  position     Int    @default(0)
+  spacingAfter Float  @default(0.95)
 }
 
 // ── CV section ──────────────────────────────────────────────────────────────
+model CvSettings {
+  id              Int    @id @default(1)
+  educationTitle  String @default("EDUCATION")
+  researchTitle   String @default("RESEARCH INTEREST(S)")
+  awardsTitle     String @default("AWARD and HONOR")
+  experienceTitle String @default("PROFESSIONAL EXPERIENCE")
+}
+
 model CvEducation {
-  id          Int    @id @default(autoincrement())
-  dateRange   String
-  degree      String
-  institution String
-  position    Int    @default(0)
+  id           Int    @id @default(autoincrement())
+  dateRange    String
+  degree       String
+  institution  String
+  position     Int    @default(0)
+  spacingAfter Float  @default(0.95)
 }
 
 model CvResearchInterest {
-  id          Int    @id @default(autoincrement())
-  title       String
-  description String
-  position    Int    @default(0)
+  id           Int    @id @default(autoincrement())
+  title        String
+  description  String
+  position     Int    @default(0)
+  spacingAfter Float  @default(0.95)
 }
 
 model CvAward {
-  id          Int    @id @default(autoincrement())
-  year        String
-  title       String
-  description String
-  position    Int    @default(0)
+  id           Int    @id @default(autoincrement())
+  year         String
+  title        String
+  description  String
+  position     Int    @default(0)
+  spacingAfter Float  @default(0.95)
 }
 
 model CvExperience {
@@ -61,6 +75,7 @@ model CvExperience {
   organization String
   location     String
   position     Int    @default(0)
+  spacingAfter Float  @default(0.95)
 }
 
 // ── Work/Projects section ───────────────────────────────────────────────────

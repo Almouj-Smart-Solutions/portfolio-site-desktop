@@ -90,6 +90,24 @@
   line-height: 1.25;
 }
 
+/* Big screens: scale like ardalansadeghikivi.com (~8.75vw icons).
+   Starts at 1280px so typical large desktop windows actually match. */
+@media (min-width: 1280px) {
+  .desktopIconsLayer {
+    gap: clamp(16px, 1.5vw, 36px);
+  }
+
+  .iconWrapper {
+    width: clamp(110px, 8.75vw, 220px);
+    height: clamp(110px, 8.75vw, 220px);
+  }
+
+  .iconLabel {
+    font-size: clamp(12px, 0.7vw, 15px);
+    max-width: clamp(110px, 8.75vw, 220px);
+  }
+}
+
 /* Responsive mobile adjustments */
 @media (max-width: 768px) {
   .desktopCanvas {

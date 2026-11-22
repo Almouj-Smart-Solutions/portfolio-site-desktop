@@ -43,10 +43,11 @@ RUN apk add --no-cache openssl libc6-compat su-exec \
   && addgroup --system --gid 1001 nodejs \
   && adduser --system --uid 1001 nextjs
 
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/public/assets/work ./asset-seed
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+# Copy public AFTER standalone so runtime/volume uploads are served from /app/public.
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/public/assets/work ./asset-seed
 COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 COPY --from=builder --chown=nextjs:nodejs /app/lib/data.ts ./lib/data.ts
 COPY --from=tools --chown=nextjs:nodejs /prisma-tools/node_modules ./node_modules
@@ -56,7 +57,7 @@ COPY --chown=nextjs:nodejs scripts/docker-entrypoint.sh ./docker-entrypoint.sh
 
 RUN chmod +x ./docker-entrypoint.sh \
   && mkdir -p /data /app/public/assets/work \
-  && chown -R nextjs:nodejs /data /app/public/assets/work
+  && chown -R nextjs:nodejs /data /app/public /app/public/assets/work
 
 EXPOSE 3000
 CMD ["./docker-entrypoint.sh"]

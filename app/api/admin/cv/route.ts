@@ -1,18 +1,59 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { revalidatePortfolio } from "@/lib/revalidate-portfolio";
 
-// GET all CV data at once
+const defaultTitles = {
+  educationTitle: "EDUCATION",
+  researchTitle: "RESEARCH INTEREST(S)",
+  awardsTitle: "AWARD and HONOR",
+  experienceTitle: "PROFESSIONAL EXPERIENCE",
+};
+
+async function getSettings() {
+  return (
+    (await prisma.cvSettings.findUnique({ where: { id: 1 } })) ??
+    (await prisma.cvSettings.create({ data: { id: 1, ...defaultTitles } }))
+  );
+}
+
 export async function GET() {
   const session = await auth();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const [education, research, awards, experience] = await Promise.all([
+  const [education, research, awards, experience, settings] = await Promise.all([
     prisma.cvEducation.findMany({ orderBy: { position: "asc" } }),
     prisma.cvResearchInterest.findMany({ orderBy: { position: "asc" } }),
     prisma.cvAward.findMany({ orderBy: { position: "asc" } }),
     prisma.cvExperience.findMany({ orderBy: { position: "asc" } }),
+    getSettings(),
   ]);
 
-  return NextResponse.json({ education, research, awards, experience });
+  return NextResponse.json({ education, research, awards, experience, settings });
+}
+
+export async function PUT(request: Request) {
+  const session = await auth();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const body = await request.json();
+  const settings = await prisma.cvSettings.upsert({
+    where: { id: 1 },
+    update: {
+      educationTitle: String(body.educationTitle ?? defaultTitles.educationTitle),
+      researchTitle: String(body.researchTitle ?? defaultTitles.researchTitle),
+      awardsTitle: String(body.awardsTitle ?? defaultTitles.awardsTitle),
+      experienceTitle: String(body.experienceTitle ?? defaultTitles.experienceTitle),
+    },
+    create: {
+      id: 1,
+      educationTitle: String(body.educationTitle ?? defaultTitles.educationTitle),
+      researchTitle: String(body.researchTitle ?? defaultTitles.researchTitle),
+      awardsTitle: String(body.awardsTitle ?? defaultTitles.awardsTitle),
+      experienceTitle: String(body.experienceTitle ?? defaultTitles.experienceTitle),
+    },
+  });
+
+  revalidatePortfolio();
+  return NextResponse.json(settings);
 }
