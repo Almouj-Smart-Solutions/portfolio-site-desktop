@@ -127,7 +127,7 @@
 /* ── Middle: name stays top, downloads/links drop on stretch */
 .contentArea {
   display: grid;
-  grid-template-columns: 1.35fr 2.65fr;
+  grid-template-columns: 1.35fr 0.9fr 1.75fr;
   gap: 12px 28px;
   width: 100%;
   flex: 1;
@@ -136,6 +136,7 @@
 }
 
 .colAuthor {
+  grid-column: 1;
   align-self: start;
   display: flex;
   flex-direction: column;
@@ -143,15 +144,11 @@
 }
 
 .colsSecondary {
-  display: grid;
-  grid-template-columns: 0.9fr 1.75fr;
-  gap: 12px 28px;
-  align-self: start;
-  align-items: start;
+  display: contents;
 }
 
 .stretching .colsSecondary {
-  align-self: end;
+  display: contents;
 }
 
 .colDownloads,
@@ -160,6 +157,14 @@
   flex-direction: column;
   gap: 3px;
   padding-bottom: 2px;
+}
+
+.colDownloads {
+  grid-column: 2;
+}
+
+.colLinks {
+  grid-column: 3;
 }
 
 .authorName {
@@ -228,12 +233,13 @@
 /* Desktop: copyright | date | time ............ top of the page */
 .bottomRow {
   display: grid;
-  grid-template-columns: 1.35fr 0.9fr 1fr auto;
+  grid-template-columns: 1.35fr 0.9fr 1.75fr;
   gap: 12px 28px;
   width: 100%;
   align-items: flex-end;
   flex-shrink: 0;
   padding-top: 8px;
+  position: relative;
 }
 
 .bottomCopyright {
@@ -267,7 +273,9 @@
   cursor: pointer;
   font-family: inherit;
   flex-shrink: 0;
-  justify-self: end;
+  position: absolute;
+  right: 0;
+  bottom: 0;
 }
 
 .topPageBtn:hover,
@@ -362,6 +370,9 @@
 
   .topPageBtn {
     grid-area: toppage;
+    position: static;
+    right: auto;
+    bottom: auto;
     justify-self: end;
     align-self: start;
     font-size: 11px;

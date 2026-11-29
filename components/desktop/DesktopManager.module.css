@@ -25,19 +25,17 @@
   flex: 1;
   padding-bottom: 5rem;
   z-index: 10;
-  transition: filter 250ms ease, opacity 250ms ease, mix-blend-mode 250ms ease;
+  transition: opacity 250ms ease;
 }
 
 .dimmed {
   opacity: 0.35;
-  filter: blur(1.5px);
 }
 
 .ghosted {
   z-index: 10;
-  opacity: 0.4;
-  mix-blend-mode: multiply;
-  filter: none;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .desktopIcon {

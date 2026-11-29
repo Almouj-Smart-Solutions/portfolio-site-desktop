@@ -415,7 +415,7 @@ export default function DesktopFooter({
         return;
       }
 
-      if (expanded && !windowOpen) {
+      if (expanded && !windowOpen && !isMobileViewport) {
         e.preventDefault();
         collapseIntentRef.current += -delta;
         if (collapseIntentRef.current > 90) {
@@ -429,7 +429,7 @@ export default function DesktopFooter({
       window.removeEventListener("wheel", handleWheel);
       clearReleaseTimer();
     };
-  }, [absorbStretchDelta, clearReleaseTimer, collapseToRest]);
+  }, [absorbStretchDelta, clearReleaseTimer, collapseToRest, isMobileViewport]);
 
   useEffect(() => {
     const handleTouchStart = (e: TouchEvent) => {
@@ -488,7 +488,7 @@ export default function DesktopFooter({
         }
         overscrollYRef.current = Math.max(0, touchBaseStretchRef.current + deltaY);
         startStretchLoop();
-      } else if (expanded && !windowOpen && !stretching && deltaY < -48) {
+      } else if (expanded && !windowOpen && !stretching && deltaY < -48 && !isMobileViewport) {
         collapseToRest();
       }
     };
@@ -514,6 +514,7 @@ export default function DesktopFooter({
     collapseToRest,
     extraFromHeight,
     heightFromExtra,
+    isMobileViewport,
     startStretchLoop,
   ]);
 
