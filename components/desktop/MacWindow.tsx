@@ -279,7 +279,11 @@ export default function MacWindow({
       >
         {isMinimalCard ? (
           <>
-            <div className={styles.aboutTrafficLights}>
+            <div
+              className={`${styles.aboutTrafficLights} ${
+                variant === "work" || variant === "cv" ? styles.monoTrafficLights : ""
+              }`}
+            >
               <button
                 type="button"
                 className={`${styles.aboutDot} ${styles.aboutCloseBtn}`}

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { mapCustomSection } from "@/lib/cv-custom";
 import { prisma } from "@/lib/db";
 import { revalidatePortfolio } from "@/lib/revalidate-portfolio";
 
@@ -21,15 +22,29 @@ export async function GET() {
   const session = await auth();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const [education, research, awards, experience, settings] = await Promise.all([
+  const [education, research, awards, experience, settings, customRaw] = await Promise.all([
     prisma.cvEducation.findMany({ orderBy: { position: "asc" } }),
     prisma.cvResearchInterest.findMany({ orderBy: { position: "asc" } }),
     prisma.cvAward.findMany({ orderBy: { position: "asc" } }),
     prisma.cvExperience.findMany({ orderBy: { position: "asc" } }),
     getSettings(),
+    prisma.cvCustomSection.findMany({
+      orderBy: { position: "asc" },
+      include: {
+        fields: { orderBy: { position: "asc" } },
+        entries: { orderBy: { position: "asc" } },
+      },
+    }),
   ]);
 
-  return NextResponse.json({ education, research, awards, experience, settings });
+  return NextResponse.json({
+    education,
+    research,
+    awards,
+    experience,
+    settings,
+    customSections: customRaw.map(mapCustomSection),
+  });
 }
 
 export async function PUT(request: Request) {

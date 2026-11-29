@@ -4,15 +4,17 @@ import { prisma } from "@/lib/db";
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
-  const [projects, published, education, awards, experience, research, settings] = await Promise.all([
-    prisma.project.count(),
-    prisma.project.count({ where: { published: true } }),
-    prisma.cvEducation.count(),
-    prisma.cvAward.count(),
-    prisma.cvExperience.count(),
-    prisma.cvResearchInterest.count(),
-    prisma.siteSettings.findUnique({ where: { id: 1 } }),
-  ]);
+  const [projects, published, education, awards, experience, research, customSections, settings] =
+    await Promise.all([
+      prisma.project.count(),
+      prisma.project.count({ where: { published: true } }),
+      prisma.cvEducation.count(),
+      prisma.cvAward.count(),
+      prisma.cvExperience.count(),
+      prisma.cvResearchInterest.count(),
+      prisma.cvCustomSection.count(),
+      prisma.siteSettings.findUnique({ where: { id: 1 } }),
+    ]);
 
   const cvEntries = education + research + awards + experience;
   const name = settings?.name || "Portfolio";
@@ -30,7 +32,9 @@ export default async function AdminDashboardPage() {
       href: "/admin/cv",
       kicker: "Curriculum",
       title: "CV",
-      text: `${education} education, ${research} research, ${awards} awards, ${experience} roles.`,
+      text: `${education} education, ${research} research, ${awards} awards, ${experience} roles${
+        customSections ? `, ${customSections} custom` : ""
+      }.`,
       stat: String(cvEntries),
       accent: "orange",
     },

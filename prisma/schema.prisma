@@ -78,6 +78,38 @@ model CvExperience {
   spacingAfter Float  @default(0.95)
 }
 
+model CvCustomSection {
+  id       Int              @id @default(autoincrement())
+  title    String
+  column   String           @default("left")
+  layout   String           @default("stack")
+  position Int              @default(0)
+  fields   CvCustomField[]
+  entries  CvCustomEntry[]
+}
+
+model CvCustomField {
+  id        Int             @id @default(autoincrement())
+  sectionId Int
+  section   CvCustomSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  key       String
+  label     String
+  role      String          @default("body")
+  multiline Boolean         @default(false)
+  position  Int             @default(0)
+
+  @@unique([sectionId, key])
+}
+
+model CvCustomEntry {
+  id           Int             @id @default(autoincrement())
+  sectionId    Int
+  section      CvCustomSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  valuesJson   String          @default("{}")
+  position     Int             @default(0)
+  spacingAfter Float           @default(0.95)
+}
+
 // ── Work/Projects section ───────────────────────────────────────────────────
 model Project {
   id               Int      @id @default(autoincrement())

@@ -36,6 +36,32 @@ export type CvSettingsView = {
   experienceTitle: string;
 };
 
+export type CvCustomFieldView = {
+  id: number;
+  key: string;
+  label: string;
+  role: "date" | "title" | "body";
+  multiline: boolean;
+  position: number;
+};
+
+export type CvCustomEntryView = {
+  id: number;
+  values: Record<string, string>;
+  spacingAfter: number;
+  position: number;
+};
+
+export type CvCustomSectionView = {
+  id: number;
+  title: string;
+  column: "left" | "right";
+  layout: "dated" | "stack" | "inline";
+  position: number;
+  fields: CvCustomFieldView[];
+  entries: CvCustomEntryView[];
+};
+
 export type AboutView = {
   html: string;
   lineHeight: number;
@@ -110,6 +136,7 @@ export type PortfolioContent = {
   awards: AwardEntry[];
   experience: ExperienceEntry[];
   cvSettings: CvSettingsView;
+  customCvSections: CvCustomSectionView[];
   projects: WorkProjectView[];
   footer: FooterView;
   site: SiteView;

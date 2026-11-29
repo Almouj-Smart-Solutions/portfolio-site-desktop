@@ -179,7 +179,8 @@
   cursor: pointer;
   padding: 0;
   position: relative;
-  transition: transform 120ms ease;
+  opacity: 0.8;
+  transition: transform 120ms ease, opacity 120ms ease;
 }
 
 .trafficLight::after {
@@ -431,16 +432,16 @@
   background: transparent !important;
   border: none !important;
   border-radius: 0 !important;
-  width: 24px !important;
-  height: 32px !important;
+  width: 28.8px !important;
+  height: 38.4px !important;
   min-height: 0 !important;
   padding: 0 !important;
-  margin: 0 -5.5px !important;
+  margin: 0 -6.6px !important;
   font-size: 0 !important;
   line-height: 0 !important;
   color: transparent;
   cursor: pointer;
-  opacity: 1;
+  opacity: 0.8;
   transform: none !important;
   overflow: visible;
   position: relative;
@@ -452,8 +453,8 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 9px;
-  height: 9px;
+  width: 10.8px;
+  height: 10.8px;
   border-radius: 50%;
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -465,18 +466,25 @@
 }
 
 .aboutCloseBtn {
-  color: #ff5c5f !important;
+  color: #f43454 !important;
   background: transparent !important;
 }
 
 .aboutMinimizeBtn {
-  color: #fac800 !important;
+  color: #fb7a04 !important;
   background: transparent !important;
 }
 
 .aboutMaximizeBtn {
-  color: #34c759 !important;
+  color: #83e01b !important;
   background: transparent !important;
+}
+
+/* Work Volume + CV: neutral traffic lights */
+.monoTrafficLights .aboutCloseBtn,
+.monoTrafficLights .aboutMinimizeBtn,
+.monoTrafficLights .aboutMaximizeBtn {
+  color: #ccc !important;
 }
 
 .aboutWindowTitleText {

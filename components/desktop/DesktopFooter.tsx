@@ -23,6 +23,7 @@ export default function DesktopFooter({
   const [currentTime, setCurrentTime] = useState("");
   const [currentDate, setCurrentDate] = useState("");
   const [viewportH, setViewportH] = useState(800);
+  const [viewportW, setViewportW] = useState(1280);
 
   const overscrollYRef = useRef(0);
   const touchStartYRef = useRef(0);
@@ -58,8 +59,15 @@ export default function DesktopFooter({
   const WHEEL_TICK_CAP = 72;
   const TOP_HOLD_PX = 10;
 
-  const collapsedHeight = Math.max(78, Math.round(viewportH * COLLAPSED_RATIO));
-  const expandedHeight = Math.max(200, Math.round(viewportH * EXPANDED_RATIO));
+  const isMobileViewport = viewportW > 0 && viewportW <= 860;
+  const collapsedHeight = Math.max(
+    isMobileViewport ? 124 : 78,
+    Math.round(viewportH * (isMobileViewport ? 0.145 : COLLAPSED_RATIO)),
+  );
+  const expandedHeight = Math.max(
+    isMobileViewport ? 280 : 200,
+    Math.round(viewportH * (isMobileViewport ? 0.34 : EXPANDED_RATIO)),
+  );
   const maxStretchHeight = Math.round(viewportH * STRETCHED_RATIO);
 
   isExpandedRef.current = isExpanded;
@@ -97,7 +105,10 @@ export default function DesktopFooter({
   }, []);
 
   useEffect(() => {
-    const syncViewport = () => setViewportH(window.innerHeight);
+    const syncViewport = () => {
+      setViewportH(window.innerHeight);
+      setViewportW(window.innerWidth);
+    };
     syncViewport();
     window.addEventListener("resize", syncViewport);
     return () => window.removeEventListener("resize", syncViewport);
@@ -649,9 +660,11 @@ export default function DesktopFooter({
         </div>
 
         <div className={styles.bottomRow}>
+          <div className={styles.bottomStamp}>
+            <div className={styles.bottomDate}>{currentDate || "08 september 2026"}</div>
+            <div className={styles.bottomClock}>{currentTime || "18 : 40 : 44"}</div>
+          </div>
           <div className={styles.bottomCopyright}>{footer.copyright}</div>
-          <div className={styles.bottomDate}>{currentDate || "08 september 2026"}</div>
-          <div className={styles.bottomClock}>{currentTime || "18 : 40 : 44"}</div>
           <div className={styles.bottomTopPage}>
             <button
               type="button"

@@ -12,7 +12,8 @@ import styles from "./DesktopManager.module.css";
 
 export type WindowId = "about" | "cv" | "work";
 
-const RTF_ICON = "/assets/homepage/about-me.png";
+const RTF_ICON = "/assets/homepage/about-me.svg";
+const WORK_ICON = "/assets/homepage/work-volume.svg";
 
 interface WindowState {
   isOpen: boolean;
@@ -262,7 +263,7 @@ export default function DesktopManager({
         >
           <div className={styles.iconWrapper}>
             <Image
-              src="/assets/homepage/work-volume.png"
+              src={WORK_ICON}
               alt="Work Volume"
               width={88}
               height={88}
@@ -321,6 +322,7 @@ export default function DesktopManager({
           awards={content.awards}
           experience={content.experience}
           settings={content.cvSettings}
+          customSections={content.customCvSections}
         />
       </MacWindow>
 

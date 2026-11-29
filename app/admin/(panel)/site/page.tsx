@@ -59,7 +59,10 @@ export default function SiteAdminPage() {
     <form className="admin-stack" onSubmit={onSave}>
       <div>
         <h1 className="admin-title">Site</h1>
-        <p className="admin-lead">Name, tagline, and the three accent colors used across the site.</p>
+        <p className="admin-lead">
+          Name and tagline control the browser tab title. Leave tagline empty to show only the name.
+          Accent colors are used across the site.
+        </p>
       </div>
       <label className="admin-field">
         Name

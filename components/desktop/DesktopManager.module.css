@@ -118,17 +118,18 @@
   .desktopIconsLayer {
     flex-direction: row;
     flex-wrap: nowrap;
-    gap: 8px;
-    padding: 2rem 0.5rem 6rem;
+    gap: 12px;
+    padding: 2rem 0.75rem 6rem;
   }
 
+  /* Match ardalansadeghikivi.com mobile: ~27.5vw icons, ~3.14vw labels */
   .iconWrapper {
-    width: 72px;
-    height: 72px;
+    width: 27.5vw;
+    height: 27.5vw;
   }
 
   .iconLabel {
-    font-size: 10.5px;
-    max-width: 80px;
+    font-size: 3.14vw;
+    max-width: 27.5vw;
   }
 }

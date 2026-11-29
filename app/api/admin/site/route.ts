@@ -16,11 +16,18 @@ export async function PUT(request: Request) {
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await request.json();
+  const data = {
+    name: String(body.name ?? ""),
+    tagline: String(body.tagline ?? ""),
+    accentPink: String(body.accentPink ?? "#F43454"),
+    accentOrange: String(body.accentOrange ?? "#FB7A04"),
+    accentGreen: String(body.accentGreen ?? "#83E01B"),
+  };
 
   const settings = await prisma.siteSettings.upsert({
     where: { id: 1 },
-    update: body,
-    create: { id: 1, ...body },
+    update: data,
+    create: { id: 1, ...data },
   });
   revalidatePortfolio();
   return NextResponse.json(settings);

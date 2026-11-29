@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { Fira_Sans } from "next/font/google";
 import "@/styles/globals.css";
-import { getSiteAccents } from "@/lib/content";
+import { getSiteAccents, getSiteMeta, siteDocumentTitle } from "@/lib/content";
 
 const firaSans = Fira_Sans({
   subsets: ["latin"],
@@ -12,15 +12,25 @@ const firaSans = Fira_Sans({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Payman Tahghighi — Architect, Researcher, Artist",
-    template: "%s | Payman Tahghighi",
-  },
-  description: "Portfolio of Seyed Javad (Payman) Tahghighi Jahromi — Iranian architect, trans-scalar researcher, and theoretical practitioner.",
-  keywords: ["architecture", "research", "urbanism", "Iran", "portfolio"],
-  authors: [{ name: "Payman Tahghighi" }],
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSiteMeta();
+  const title = siteDocumentTitle(site.name, site.tagline);
+  return {
+    title: {
+      default: title,
+      template: `%s | ${site.name}`,
+    },
+    description: site.tagline
+      ? `Portfolio of ${site.name} — ${site.tagline}.`
+      : `Portfolio of ${site.name}.`,
+    keywords: ["architecture", "research", "urbanism", "Iran", "portfolio"],
+    authors: [{ name: site.name }],
+    icons: {
+      icon: [{ url: "/favicon.png", type: "image/png" }],
+      apple: [{ url: "/apple-icon.png", type: "image/png" }],
+    },
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const accents = await getSiteAccents();

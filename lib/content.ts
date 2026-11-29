@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import DOMPurify from "isomorphic-dompurify";
 import { prisma } from "@/lib/db";
 import { parseProjectLayout } from "@/lib/project-layout";
+import { mapCustomSection } from "@/lib/cv-custom";
 import type { FooterView, PortfolioContent, SiteView, WorkProjectView } from "@/lib/portfolio-types";
 
 const fallbackSite: SiteView = {
@@ -45,14 +46,31 @@ function withSpacing<T extends { spacingAfter: number }>(rows: T[]) {
 }
 
 async function loadPortfolioContent(): Promise<PortfolioContent> {
-  const [about, education, research, awards, experience, cvSettings, projects, footer, site] =
-    await Promise.all([
+  const [
+    about,
+    education,
+    research,
+    awards,
+    experience,
+    cvSettings,
+    customSections,
+    projects,
+    footer,
+    site,
+  ] = await Promise.all([
       prisma.aboutContent.findUnique({ where: { id: 1 } }),
       prisma.cvEducation.findMany({ orderBy: { position: "asc" } }),
       prisma.cvResearchInterest.findMany({ orderBy: { position: "asc" } }),
       prisma.cvAward.findMany({ orderBy: { position: "asc" } }),
       prisma.cvExperience.findMany({ orderBy: { position: "asc" } }),
       prisma.cvSettings.findUnique({ where: { id: 1 } }),
+      prisma.cvCustomSection.findMany({
+        orderBy: { position: "asc" },
+        include: {
+          fields: { orderBy: { position: "asc" } },
+          entries: { orderBy: { position: "asc" } },
+        },
+      }),
       prisma.project.findMany({
         where: { published: true },
         include: { images: { orderBy: { order: "asc" } } },
@@ -119,6 +137,7 @@ async function loadPortfolioContent(): Promise<PortfolioContent> {
       awardsTitle: cvSettings?.awardsTitle || "AWARD and HONOR",
       experienceTitle: cvSettings?.experienceTitle || "PROFESSIONAL EXPERIENCE",
     },
+    customCvSections: customSections.map(mapCustomSection),
     projects: projectViews,
     footer: footer
       ? {
@@ -158,27 +177,47 @@ export async function getPortfolioContent(): Promise<PortfolioContent> {
   return getCachedPortfolioContent();
 }
 
-const getCachedSiteAccents = unstable_cache(
+const getCachedSiteMeta = unstable_cache(
   async () => {
     const site = await prisma.siteSettings.findUnique({ where: { id: 1 } });
     return {
+      name: site?.name?.trim() || fallbackSite.name,
+      // Empty string from admin is intentional (hide tagline); only fall back when no row exists.
+      tagline: site ? (site.tagline ?? "").trim() : fallbackSite.tagline,
       pink: accentColor(site?.accentPink, fallbackSite.accentPink),
       orange: accentColor(site?.accentOrange, fallbackSite.accentOrange),
       green: accentColor(site?.accentGreen, fallbackSite.accentGreen),
     };
   },
-  ["site-accents"],
-  { revalidate: 300, tags: ["site-accents"] },
+  ["site-meta"],
+  { revalidate: 300, tags: ["site-accents", "portfolio"] },
 );
 
-export async function getSiteAccents() {
+export async function getSiteMeta() {
   try {
-    return await getCachedSiteAccents();
+    return await getCachedSiteMeta();
   } catch {
     return {
+      name: fallbackSite.name,
+      tagline: fallbackSite.tagline,
       pink: fallbackSite.accentPink,
       orange: fallbackSite.accentOrange,
       green: fallbackSite.accentGreen,
     };
   }
+}
+
+export async function getSiteAccents() {
+  const site = await getSiteMeta();
+  return {
+    pink: site.pink,
+    orange: site.orange,
+    green: site.green,
+  };
+}
+
+export function siteDocumentTitle(name: string, tagline: string) {
+  const cleanName = name.trim() || fallbackSite.name;
+  const cleanTagline = tagline.trim();
+  return cleanTagline ? `${cleanName} — ${cleanTagline}` : cleanName;
 }
