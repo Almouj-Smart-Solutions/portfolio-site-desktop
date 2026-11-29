@@ -660,20 +660,16 @@ export default function DesktopFooter({
         </div>
 
         <div className={styles.bottomRow}>
-          <div className={styles.bottomStamp}>
-            <div className={styles.bottomDate}>{currentDate || "08 september 2026"}</div>
-            <div className={styles.bottomClock}>{currentTime || "18 : 40 : 44"}</div>
-          </div>
           <div className={styles.bottomCopyright}>{footer.copyright}</div>
-          <div className={styles.bottomTopPage}>
-            <button
-              type="button"
-              className={styles.topPageBtn}
-              onClick={handleTopPageClick}
-            >
-              top of the page
-            </button>
-          </div>
+          <div className={styles.bottomDate}>{currentDate || "08 september 2026"}</div>
+          <div className={styles.bottomClock}>{currentTime || "18 : 40 : 44"}</div>
+          <button
+            type="button"
+            className={styles.topPageBtn}
+            onClick={handleTopPageClick}
+          >
+            top of the page
+          </button>
         </div>
       </footer>
     </>

@@ -3,7 +3,7 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 50;
+  z-index: 51;
   cursor: pointer;
   background: transparent;
   border: none;
@@ -66,7 +66,7 @@
   left: 0;
   right: 0;
   width: 100%;
-  z-index: 4;
+  z-index: 50;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -225,21 +225,15 @@
 }
 
 /* ── Bottom meta row ─────────────────────────────────────── */
+/* Desktop: copyright | date | time ............ top of the page */
 .bottomRow {
   display: grid;
-  grid-template-columns: auto 1.35fr auto;
+  grid-template-columns: 1.35fr 0.9fr 1fr auto;
   gap: 12px 28px;
   width: 100%;
   align-items: flex-end;
   flex-shrink: 0;
   padding-top: 8px;
-}
-
-.bottomStamp {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 14px;
 }
 
 .bottomCopyright {
@@ -266,17 +260,14 @@
   letter-spacing: 0.04em;
 }
 
-.bottomTopPage {
-  display: flex;
-  justify-content: flex-end;
-}
-
 .topPageBtn {
   background: transparent;
   border: none;
   padding: 0;
   cursor: pointer;
   font-family: inherit;
+  flex-shrink: 0;
+  justify-self: end;
 }
 
 .topPageBtn:hover,
@@ -340,19 +331,25 @@
     font-size: 11px;
   }
 
+  /* Mobile expanded bottom: date/time left stack, top link right, copyright under */
   .bottomRow {
     grid-template-columns: 1fr auto;
     grid-template-areas:
-      "stamp toppage"
+      "date toppage"
+      "clock ."
       "copyright copyright";
-    gap: 6px 10px;
+    column-gap: 10px;
+    row-gap: 2px;
     align-items: start;
-    padding-top: 12px;
+    padding-top: 16px;
   }
 
-  .bottomStamp {
-    grid-area: stamp;
-    gap: 0 10px;
+  .bottomDate {
+    grid-area: date;
+  }
+
+  .bottomClock {
+    grid-area: clock;
   }
 
   .bottomCopyright {
@@ -360,16 +357,18 @@
     white-space: normal;
     overflow-wrap: anywhere;
     font-size: 9px;
+    margin-top: 8px;
   }
 
-  .bottomTopPage {
+  .topPageBtn {
     grid-area: toppage;
-    justify-content: flex-end;
+    justify-self: end;
+    align-self: start;
+    font-size: 9px;
   }
 
   .bottomDate,
-  .bottomClock,
-  .topPageBtn {
+  .bottomClock {
     font-size: 9px;
   }
 

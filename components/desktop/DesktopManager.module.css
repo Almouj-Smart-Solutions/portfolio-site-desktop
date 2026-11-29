@@ -34,7 +34,7 @@
 }
 
 .ghosted {
-  z-index: 45;
+  z-index: 10;
   opacity: 0.4;
   mix-blend-mode: multiply;
   filter: none;
@@ -118,8 +118,12 @@
   .desktopIconsLayer {
     flex-direction: row;
     flex-wrap: nowrap;
-    gap: 12px;
+    gap: 0;
     padding: 2rem 0.75rem 6rem;
+  }
+
+  .desktopIcon {
+    padding: 6px 0;
   }
 
   /* Match ardalansadeghikivi.com mobile: ~27.5vw icons, ~3.14vw labels */

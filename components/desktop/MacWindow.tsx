@@ -281,7 +281,7 @@ export default function MacWindow({
           <>
             <div
               className={`${styles.aboutTrafficLights} ${
-                variant === "work" || variant === "cv" ? styles.monoTrafficLights : ""
+                variant === "about" || variant === "cv" ? styles.monoTrafficLights : ""
               }`}
             >
               <button
