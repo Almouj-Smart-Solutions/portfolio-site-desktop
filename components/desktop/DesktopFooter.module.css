@@ -356,7 +356,7 @@
     grid-area: copyright;
     white-space: normal;
     overflow-wrap: anywhere;
-    font-size: 9px;
+    font-size: 11px;
     margin-top: 8px;
   }
 
@@ -364,12 +364,12 @@
     grid-area: toppage;
     justify-self: end;
     align-self: start;
-    font-size: 9px;
+    font-size: 11px;
   }
 
   .bottomDate,
   .bottomClock {
-    font-size: 9px;
+    font-size: 11px;
   }
 
   .stretching .colsSecondary {
