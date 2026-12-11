@@ -48,6 +48,9 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 # Copy public AFTER standalone so runtime/volume uploads are served from /app/public.
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/public/assets/work ./asset-seed
+# Live backup from old VPS — used as first-boot DB + image seed (see docker-entrypoint.sh).
+COPY deploy/seed/portfolio.db /app/data-seed/portfolio.db
+COPY deploy/seed/work ./asset-seed-backup
 COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 COPY --from=builder --chown=nextjs:nodejs /app/lib/data.ts ./lib/data.ts
 COPY --from=tools --chown=nextjs:nodejs /prisma-tools/node_modules ./node_modules
@@ -56,8 +59,9 @@ COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma/client ./nod
 COPY --chown=nextjs:nodejs scripts/docker-entrypoint.sh ./docker-entrypoint.sh
 
 RUN chmod +x ./docker-entrypoint.sh \
-  && mkdir -p /data /app/public/assets/work \
-  && chown -R nextjs:nodejs /data /app/public /app/public/assets/work
+  && mkdir -p /data /app/public/assets/work /app/data-seed \
+  && chown -R nextjs:nodejs /data /app/public /app/public/assets/work /app/data-seed \
+  && chown nextjs:nodejs /app/data-seed/portfolio.db
 
 EXPOSE 3000
 CMD ["./docker-entrypoint.sh"]

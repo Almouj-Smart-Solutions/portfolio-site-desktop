@@ -20,6 +20,7 @@ export interface MacWindowProps {
   onMinimize: () => void;
   onMaximize: () => void;
   onFocus: () => void;
+  onLayoutChange?: () => void;
   toolbar?: React.ReactNode;
   footerRight?: React.ReactNode;
   children: React.ReactNode;
@@ -57,6 +58,7 @@ export default function MacWindow({
   onMinimize,
   onMaximize,
   onFocus,
+  onLayoutChange,
   toolbar,
   footerRight,
   children,
@@ -64,6 +66,7 @@ export default function MacWindow({
 }: MacWindowProps) {
   const isMinimalCard =
     variant === "about" || variant === "cv" || variant === "minimal" || variant === "work";
+  const usesContentHeight = isMinimalCard;
   const minWidth = isMinimalCard ? 320 : 420;
   const minHeight = isMinimalCard ? 240 : 300;
   const [position, setPosition] = useState(initialPosition);
@@ -72,6 +75,7 @@ export default function MacWindow({
   const [isResizing, setIsResizing] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [userSized, setUserSized] = useState(false);
+  const windowRef = useRef<HTMLDivElement>(null);
   const dragStartRef = useRef<{ mouseX: number; mouseY: number; posX: number; posY: number }>({
     mouseX: 0,
     mouseY: 0,
@@ -89,38 +93,44 @@ export default function MacWindow({
   });
 
   useEffect(() => {
-    if (typeof window !== "undefined" && window.innerWidth > 768) {
+    if (typeof window === "undefined") return;
+
+    const isMobile = window.innerWidth <= 768;
+
+    if (isMobile && usesContentHeight) {
+      const side = 10;
+      const windowWidth = Math.max(280, window.innerWidth - side * 2);
+      setPosition({ x: side, y: 42 });
+      setSize({ width: windowWidth, height: initialSize.height });
+      return;
+    }
+
+    if (window.innerWidth > 768) {
       if (variant === "about") {
         const windowWidth = Math.min(initialSize.width, Math.max(360, window.innerWidth * 0.9));
-        const windowHeight = Math.min(initialSize.height, Math.max(300, window.innerHeight - 110));
         const startX = Math.max(16, (window.innerWidth - windowWidth) / 2);
-        const startY = Math.max(36, (window.innerHeight - windowHeight) / 2 - 20);
+        const startY = 40;
         setPosition({ x: startX, y: startY });
-        setSize({ width: windowWidth, height: windowHeight });
+        setSize({ width: windowWidth, height: initialSize.height });
         return;
       }
 
       if (variant === "work") {
-        const windowWidth = Math.min(initialSize.width, Math.max(720, window.innerWidth * 0.82));
-        const windowHeight = Math.max(460, window.innerHeight - 108);
+        const widthRatio = window.innerWidth >= 1600 ? 0.72 : window.innerWidth >= 1280 ? 0.76 : 0.82;
+        const windowWidth = Math.min(initialSize.width, Math.max(720, window.innerWidth * widthRatio));
         const startX = Math.max(16, (window.innerWidth - windowWidth) / 2);
-        const startY = Math.max(24, (window.innerHeight - windowHeight) / 2 - 12);
+        const startY = 36;
         setPosition({ x: startX, y: startY });
-        setSize({ width: windowWidth, height: windowHeight });
+        setSize({ width: windowWidth, height: initialSize.height });
         return;
       }
 
       const windowWidth = Math.min(initialSize.width, window.innerWidth * 0.94);
       if (isMinimalCard) {
-        const reservedFooter = 96;
-        const windowHeight = Math.min(
-          initialSize.height,
-          Math.max(280, window.innerHeight - reservedFooter - 48)
-        );
         const startX = Math.max(16, (window.innerWidth - windowWidth) / 2);
-        const startY = Math.max(40, (window.innerHeight - reservedFooter - windowHeight) / 2);
+        const startY = 40;
         setPosition({ x: startX, y: startY });
-        setSize({ width: windowWidth, height: windowHeight });
+        setSize({ width: windowWidth, height: initialSize.height });
       } else {
         const windowHeight = Math.min(initialSize.height, window.innerHeight * 0.84);
         const startX = Math.max(16, (window.innerWidth - windowWidth) / 2 + (initialPosition.x - 50));
@@ -129,7 +139,19 @@ export default function MacWindow({
         setSize({ width: windowWidth, height: windowHeight });
       }
     }
-  }, [initialPosition.x, initialPosition.y, initialSize.height, initialSize.width, isMinimalCard, variant]);
+  }, [initialPosition.x, initialPosition.y, initialSize.height, initialSize.width, isMinimalCard, usesContentHeight, variant]);
+
+  useEffect(() => {
+    if (!isOpen || isMinimized || !onLayoutChange) return;
+    const el = windowRef.current;
+    if (!el) return;
+
+    const notify = () => onLayoutChange();
+    notify();
+    const ro = new ResizeObserver(notify);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isOpen, isMinimized, onLayoutChange, position.x, position.y, size.width, size.height, isMaximized, userSized]);
 
   const handleMouseDown = (e: React.MouseEvent) => {
     if (isMaximized || (typeof window !== "undefined" && window.innerWidth <= 768)) return;
@@ -151,6 +173,7 @@ export default function MacWindow({
       onFocus();
       setIsResizing(true);
       setUserSized(true);
+      const currentHeight = windowRef.current?.offsetHeight ?? size.height;
       resizeStartRef.current = {
         handle,
         mouseX: e.clientX,
@@ -158,7 +181,7 @@ export default function MacWindow({
         x: position.x,
         y: position.y,
         w: size.width,
-        h: size.height,
+        h: currentHeight,
       };
     },
     [isMaximized, onFocus, position.x, position.y, size.height, size.width]
@@ -170,12 +193,13 @@ export default function MacWindow({
       const dx = e.clientX - dragStartRef.current.mouseX;
       const dy = e.clientY - dragStartRef.current.mouseY;
       const newX = Math.max(0, Math.min(window.innerWidth - 120, dragStartRef.current.posX + dx));
-      const newY = Math.max(20, Math.min(window.innerHeight - 80, dragStartRef.current.posY + dy));
+      const newY = Math.max(20, Math.min(Math.max(window.innerHeight, 800) - 80, dragStartRef.current.posY + dy));
       setPosition({ x: newX, y: newY });
     };
 
     const handleMouseUp = () => {
       setIsDragging(false);
+      onLayoutChange?.();
     };
 
     if (isDragging) {
@@ -186,7 +210,7 @@ export default function MacWindow({
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseup", handleMouseUp);
     };
-  }, [isDragging, isMaximized]);
+  }, [isDragging, isMaximized, onLayoutChange]);
 
   useEffect(() => {
     if (!isResizing) return;
@@ -197,7 +221,7 @@ export default function MacWindow({
       const dy = e.clientY - start.mouseY;
       const handle = start.handle;
       const maxW = Math.max(minWidth, window.innerWidth - 16);
-      const maxH = Math.max(minHeight, window.innerHeight - 36);
+      const maxH = Math.max(minHeight, window.innerHeight * 2);
 
       let nextW = start.w;
       let nextH = start.h;
@@ -216,13 +240,16 @@ export default function MacWindow({
       if (handle.includes("n")) nextY = start.y + start.h - nextH;
 
       nextX = Math.max(0, Math.min(window.innerWidth - 80, nextX));
-      nextY = Math.max(20, Math.min(window.innerHeight - 60, nextY));
+      nextY = Math.max(20, nextY);
 
       setPosition({ x: nextX, y: nextY });
       setSize({ width: nextW, height: nextH });
     };
 
-    const handleMouseUp = () => setIsResizing(false);
+    const handleMouseUp = () => {
+      setIsResizing(false);
+      onLayoutChange?.();
+    };
 
     window.addEventListener("mousemove", handleMouseMove);
     window.addEventListener("mouseup", handleMouseUp);
@@ -230,7 +257,7 @@ export default function MacWindow({
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseup", handleMouseUp);
     };
-  }, [isResizing, minHeight, minWidth]);
+  }, [isResizing, minHeight, minWidth, onLayoutChange]);
 
   const stopChromePointer = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -246,31 +273,34 @@ export default function MacWindow({
 
   if (!isOpen || isMinimized) return null;
 
+  const contentHeightMode = usesContentHeight && !userSized;
+  const heightStyle = isMaximized
+    ? undefined
+    : contentHeightMode
+      ? "auto"
+      : `${size.height}px`;
+
   return (
     <div
+      ref={windowRef}
       data-mac-window={id}
       className={`${styles.windowWrapper} ${isMinimalCard ? styles.aboutWindow : ""} ${
         variant === "work" ? styles.workWindow : ""
       } ${isActive ? styles.windowActive : ""} ${isMaximized ? styles.windowMaximized : ""} ${
-        isClosing ? styles.windowClosing : styles.windowOpening
-      } ${isResizing ? styles.isResizing : ""}`}
+        contentHeightMode ? styles.contentHeightCard : ""
+      } ${isClosing ? styles.windowClosing : styles.windowOpening} ${
+        isResizing ? styles.isResizing : ""
+      }`}
       style={{
         zIndex,
         left: isMaximized ? undefined : `${position.x}px`,
         top: isMaximized ? undefined : `${position.y}px`,
         width: isMaximized ? undefined : `${size.width}px`,
-        height: isMaximized
-          ? undefined
-          : variant === "about" && !userSized
-            ? "auto"
-            : `${size.height}px`,
-        maxHeight: isMaximized || variant !== "about" || userSized
-          ? undefined
-          : "calc(100vh - 36px - 92px)",
+        height: heightStyle,
+        minHeight: userSized && usesContentHeight && !isMaximized ? `${size.height}px` : undefined,
       }}
       onMouseDown={onFocus}
     >
-      {/* Titlebar */}
       <div
         className={`${styles.titlebar} ${isMinimalCard ? styles.aboutTitlebar : ""}`}
         onMouseDown={handleMouseDown}
@@ -363,19 +393,18 @@ export default function MacWindow({
           </>
         )}
 
-        {/* Right Toolbar Area */}
         {!isMinimalCard && <div className={styles.toolbarArea}>{toolbar}</div>}
       </div>
 
-      {/* Main Body Content */}
       <div
         data-window-content
-        className={`${styles.windowContent} ${isMinimalCard ? styles.aboutWindowContent : ""}`}
+        className={`${styles.windowContent} ${isMinimalCard ? styles.aboutWindowContent : ""} ${
+          variant === "work" ? styles.workWindowContent : ""
+        }`}
       >
         {children}
       </div>
 
-      {/* Window Status Footer */}
       {!isMinimalCard && (
         <div className={styles.windowFooter}>
           <span className={styles.footerHintText}>

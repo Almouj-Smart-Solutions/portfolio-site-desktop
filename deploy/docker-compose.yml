@@ -1,3 +1,5 @@
+# Solo portfolio deploy — no reverse proxy.
+# Expose Next.js directly; put Cloudflare (or similar) in front for HTTPS if needed.
 services:
   web:
     image: ${IMAGE:-portfolio-site:local}
@@ -15,36 +17,16 @@ services:
       AUTH_TRUST_HOST: "true"
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
-      NODE_OPTIONS: ${NODE_OPTIONS:---max-old-space-size=256}
+      NODE_OPTIONS: ${NODE_OPTIONS:---max-old-space-size=192}
       SEED_FORCE: ${SEED_FORCE:-}
     volumes:
       - portfolio_data:/data
       - work_uploads:/app/public/assets/work
     ports:
-      - "${WEB_PORT:-8084}:3000"
-    expose:
-      - "3000"
-    mem_limit: ${WEB_MEM_LIMIT:-384m}
-    cpus: ${WEB_CPUS:-0.75}
-
-  caddy:
-    image: caddy:2-alpine
-    profiles: ["proxy"]
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    environment:
-      SITE_DOMAIN: ${SITE_DOMAIN:-:80}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      - web
+      - "${WEB_PORT:-80}:3000"
+    mem_limit: ${WEB_MEM_LIMIT:-288m}
+    cpus: ${WEB_CPUS:-0.50}
 
 volumes:
-  caddy_data:
-  caddy_config:
   portfolio_data:
   work_uploads:

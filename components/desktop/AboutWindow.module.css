@@ -5,7 +5,7 @@
   flex-direction: column;
   background: transparent;
   font-family: var(--font-fira), "Fira Sans", system-ui, sans-serif;
-  font-size: 12px;
+  font-size: var(--window-body, 12px);
   line-height: var(--about-line-height);
   color: #1a1a1a;
   user-select: text;
@@ -13,7 +13,7 @@
 
 .paragraph {
   margin: 0 0 var(--about-paragraph-spacing) 0;
-  font-size: 12px;
+  font-size: var(--window-body, 12px);
   line-height: var(--about-line-height);
   color: #1a1a1a;
   font-weight: 400;
@@ -26,7 +26,7 @@
 
 .aboutContainer :global(p) {
   margin: 0 0 var(--about-paragraph-spacing) 0;
-  font-size: 12px;
+  font-size: var(--window-body, 12px);
   line-height: var(--about-line-height);
   color: #1a1a1a;
   font-weight: 400;

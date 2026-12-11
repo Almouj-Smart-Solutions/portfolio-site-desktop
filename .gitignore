@@ -49,6 +49,11 @@ next-env.d.ts
 # docker
 *.pid
 
+# raw backup archives / extract scratch (seeded copy lives in deploy/seed/)
+deploy/backup/
+deploy/**/*.tar.gz
+deploy/**/*.zip
+
 # OS
 .DS_Store
 Thumbs.db

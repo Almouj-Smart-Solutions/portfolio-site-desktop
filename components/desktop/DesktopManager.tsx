@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import MacWindow from "./MacWindow";
 import AboutWindow from "./AboutWindow";
@@ -56,6 +56,10 @@ export default function DesktopManager({
   const [activeWindowId, setActiveWindowId] = useState<WindowId | null>(initialOpenWindow);
   const [highestZIndex, setHighestZIndex] = useState<number>(220);
   const [footerOverlay, setFooterOverlay] = useState(false);
+  const [overlayMinHeight, setOverlayMinHeight] = useState<number | undefined>();
+
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const overlayInnerRef = useRef<HTMLDivElement>(null);
 
   const focusWindow = (id: WindowId) => {
     setActiveWindowId(id);
@@ -87,6 +91,9 @@ export default function DesktopManager({
       }));
       setActiveWindowId(id);
       return nextZ;
+    });
+    requestAnimationFrame(() => {
+      if (overlayRef.current) overlayRef.current.scrollTop = 0;
     });
   };
 
@@ -156,6 +163,48 @@ export default function DesktopManager({
 
   const isAnyWindowOpen = Object.values(windows).some((w) => w.isOpen && !w.isMinimized);
 
+  const updateOverlayHeight = useCallback(() => {
+    const inner = overlayInnerRef.current;
+    if (!inner) return;
+    const nodes = inner.querySelectorAll<HTMLElement>("[data-mac-window]");
+    let maxBottom = typeof window !== "undefined" ? window.innerHeight : 0;
+    nodes.forEach((el) => {
+      const top = el.offsetTop;
+      const height = el.offsetHeight;
+      maxBottom = Math.max(maxBottom, top + height + 96);
+    });
+    setOverlayMinHeight(maxBottom);
+  }, []);
+
+  useEffect(() => {
+    if (!isAnyWindowOpen) {
+      setOverlayMinHeight(undefined);
+      return;
+    }
+
+    updateOverlayHeight();
+
+    const inner = overlayInnerRef.current;
+    if (!inner) return;
+
+    const ro = new ResizeObserver(() => updateOverlayHeight());
+    ro.observe(inner);
+    inner.querySelectorAll("[data-mac-window]").forEach((node) => ro.observe(node));
+
+    const mo = new MutationObserver(() => {
+      inner.querySelectorAll("[data-mac-window]").forEach((node) => ro.observe(node));
+      updateOverlayHeight();
+    });
+    mo.observe(inner, { childList: true, subtree: true });
+
+    window.addEventListener("resize", updateOverlayHeight);
+    return () => {
+      ro.disconnect();
+      mo.disconnect();
+      window.removeEventListener("resize", updateOverlayHeight);
+    };
+  }, [isAnyWindowOpen, windows, updateOverlayHeight]);
+
   const closeAllOpenWindows = () => {
     setWindows((w) => {
       const next = { ...w };
@@ -189,6 +238,80 @@ export default function DesktopManager({
     closeAllOpenWindows();
   };
 
+  const windowLayer = (
+    <>
+      <MacWindow
+        id="about"
+        title="about me"
+        variant="about"
+        isOpen={windows.about.isOpen}
+        isMinimized={windows.about.isMinimized}
+        isMaximized={windows.about.isMaximized}
+        isActive={activeWindowId === "about"}
+        zIndex={windows.about.zIndex}
+        initialPosition={{ x: 60, y: 55 }}
+        initialSize={{ width: 1040, height: 520 }}
+        onClose={() => closeWindow("about")}
+        onMinimize={() => minimizeWindow("about")}
+        onMaximize={() => maximizeWindow("about")}
+        onFocus={() => focusWindow("about")}
+        onLayoutChange={updateOverlayHeight}
+      >
+        <AboutWindow
+          html={content.about?.html ?? content.aboutHtml}
+          lineHeight={content.about?.lineHeight}
+          paragraphSpacing={content.about?.paragraphSpacing}
+        />
+      </MacWindow>
+
+      <MacWindow
+        id="cv"
+        title="cv"
+        variant="cv"
+        isOpen={windows.cv.isOpen}
+        isMinimized={windows.cv.isMinimized}
+        isMaximized={windows.cv.isMaximized}
+        isActive={activeWindowId === "cv"}
+        zIndex={windows.cv.zIndex}
+        initialPosition={{ x: 80, y: 55 }}
+        initialSize={{ width: 620, height: 780 }}
+        onClose={() => closeWindow("cv")}
+        onMinimize={() => minimizeWindow("cv")}
+        onMaximize={() => maximizeWindow("cv")}
+        onFocus={() => focusWindow("cv")}
+        onLayoutChange={updateOverlayHeight}
+      >
+        <CvWindow
+          education={content.education}
+          research={content.research}
+          awards={content.awards}
+          experience={content.experience}
+          settings={content.cvSettings}
+          customSections={content.customCvSections}
+        />
+      </MacWindow>
+
+      <MacWindow
+        id="work"
+        title="work volume"
+        variant="work"
+        isOpen={windows.work.isOpen}
+        isMinimized={windows.work.isMinimized}
+        isMaximized={windows.work.isMaximized}
+        isActive={activeWindowId === "work"}
+        zIndex={windows.work.zIndex}
+        initialPosition={{ x: 80, y: 40 }}
+        initialSize={{ width: 1100, height: 760 }}
+        onClose={() => closeWindow("work")}
+        onMinimize={() => minimizeWindow("work")}
+        onMaximize={() => maximizeWindow("work")}
+        onFocus={() => focusWindow("work")}
+        onLayoutChange={updateOverlayHeight}
+      >
+        <WorkWindow projects={content.projects} />
+      </MacWindow>
+    </>
+  );
 
   return (
     <div
@@ -196,7 +319,6 @@ export default function DesktopManager({
       onMouseDown={handleCanvasMouseDown}
       onClick={handleCanvasClick}
     >
-      {/* Desktop Icons Layer */}
       <div
         className={`${styles.desktopIconsLayer} ${isAnyWindowOpen ? styles.dimmed : ""} ${
           footerOverlay ? styles.ghosted : ""
@@ -264,7 +386,7 @@ export default function DesktopManager({
           <div className={styles.iconWrapper}>
             <Image
               src={WORK_ICON}
-              alt="Work Volume"
+              alt="work volume"
               width={88}
               height={88}
               priority
@@ -275,77 +397,23 @@ export default function DesktopManager({
         </button>
       </div>
 
-      {/* About Window */}
-      <MacWindow
-        id="about"
-        title="About me"
-        variant="about"
-        isOpen={windows.about.isOpen}
-        isMinimized={windows.about.isMinimized}
-        isMaximized={windows.about.isMaximized}
-        isActive={activeWindowId === "about"}
-        zIndex={windows.about.zIndex}
-        initialPosition={{ x: 60, y: 55 }}
-        initialSize={{ width: 1040, height: 520 }}
-        onClose={() => closeWindow("about")}
-        onMinimize={() => minimizeWindow("about")}
-        onMaximize={() => maximizeWindow("about")}
-        onFocus={() => focusWindow("about")}
-      >
-        <AboutWindow
-          html={content.about?.html ?? content.aboutHtml}
-          lineHeight={content.about?.lineHeight}
-          paragraphSpacing={content.about?.paragraphSpacing}
-        />
-      </MacWindow>
-
-      {/* CV Window */}
-      <MacWindow
-        id="cv"
-        title="curriculum vitae"
-        variant="cv"
-        isOpen={windows.cv.isOpen}
-        isMinimized={windows.cv.isMinimized}
-        isMaximized={windows.cv.isMaximized}
-        isActive={activeWindowId === "cv"}
-        zIndex={windows.cv.zIndex}
-        initialPosition={{ x: 80, y: 55 }}
-        initialSize={{ width: 620, height: 780 }}
-        onClose={() => closeWindow("cv")}
-        onMinimize={() => minimizeWindow("cv")}
-        onMaximize={() => maximizeWindow("cv")}
-        onFocus={() => focusWindow("cv")}
-      >
-        <CvWindow
-          education={content.education}
-          research={content.research}
-          awards={content.awards}
-          experience={content.experience}
-          settings={content.cvSettings}
-          customSections={content.customCvSections}
-        />
-      </MacWindow>
-
-      {/* Work Volume Window */}
-      <MacWindow
-        id="work"
-        title="Work Volume"
-        variant="work"
-        isOpen={windows.work.isOpen}
-        isMinimized={windows.work.isMinimized}
-        isMaximized={windows.work.isMaximized}
-        isActive={activeWindowId === "work"}
-        zIndex={windows.work.zIndex}
-        initialPosition={{ x: 80, y: 40 }}
-        initialSize={{ width: 1100, height: 760 }}
-        onClose={() => closeWindow("work")}
-        onMinimize={() => minimizeWindow("work")}
-        onMaximize={() => maximizeWindow("work")}
-        onFocus={() => focusWindow("work")}
-      >
-        <WorkWindow projects={content.projects} />
-      </MacWindow>
-
+      {isAnyWindowOpen ? (
+        <div
+          ref={overlayRef}
+          className={styles.windowOverlay}
+          data-window-overlay
+          onMouseDown={handleCanvasMouseDown}
+          onClick={handleCanvasClick}
+        >
+          <div
+            ref={overlayInnerRef}
+            className={styles.windowOverlayInner}
+            style={overlayMinHeight ? { minHeight: `${overlayMinHeight}px` } : undefined}
+          >
+            {windowLayer}
+          </div>
+        </div>
+      ) : null}
 
       <DesktopFooter
         footer={content.footer}

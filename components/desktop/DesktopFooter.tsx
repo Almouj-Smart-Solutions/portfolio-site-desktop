@@ -378,7 +378,8 @@ export default function DesktopFooter({
         typeof target.closest === "function" &&
         (target.closest("[data-window-content]") ||
           target.closest("pre") ||
-          target.closest("[data-mac-window]"))
+          target.closest("[data-mac-window]") ||
+          target.closest("[data-window-overlay]"))
       ) {
         return;
       }
@@ -444,7 +445,9 @@ export default function DesktopFooter({
       if (
         target &&
         typeof target.closest === "function" &&
-        (target.closest("[data-window-content]") || target.closest("[data-mac-window]"))
+        (target.closest("[data-window-content]") ||
+          target.closest("[data-mac-window]") ||
+          target.closest("[data-window-overlay]"))
       ) {
         return;
       }

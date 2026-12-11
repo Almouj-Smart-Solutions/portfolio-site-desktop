@@ -46,6 +46,18 @@
   border-radius: 8px;
 }
 
+/* Content-height cards: grow with page; overlay scrolls the whole frame */
+.contentHeightCard {
+  height: auto !important;
+}
+
+.aboutWindow.windowMaximized,
+.contentHeightCard.windowMaximized {
+  height: auto !important;
+  min-height: auto;
+  border-radius: 26px !important;
+}
+
 .isResizing {
   transition: none !important;
 }
@@ -314,7 +326,7 @@
 
 /* ── Responsive Window Layout (@media < 768px) ──────── */
 @media (max-width: 768px) {
-  .windowWrapper {
+  .windowWrapper:not(.aboutWindow) {
     position: fixed !important;
     top: 36px !important;
     left: 8px !important;
@@ -408,9 +420,9 @@
   justify-content: flex-start !important;
   align-items: center !important;
   gap: 0 !important;
-  font-size: 13.5px;
+  font-size: var(--window-title, 13.5px);
   font-weight: 500;
-  line-height: 18px;
+  line-height: 1.35;
   overflow: visible;
 }
 
@@ -489,28 +501,28 @@
 
 .aboutWindowTitleText {
   font-family: var(--font-fira), "Fira Sans", system-ui, sans-serif !important;
-  font-size: 13.5px !important;
+  font-size: var(--window-title, 13.5px) !important;
   font-weight: 500 !important;
   color: rgba(0, 0, 0, 0.6) !important;
-  line-height: 18px !important;
+  line-height: 1.35 !important;
   letter-spacing: 0 !important;
   margin: 0 0 0 8px !important;
   padding: 0 !important;
   height: auto;
+  text-transform: none !important;
 }
 
 .aboutWindowContent {
   background: transparent !important;
   padding: 10px 28px 26px 28px !important;
-  overflow-y: auto;
-  flex: 1 1 auto;
-  min-height: 0;
-  scrollbar-width: none;
+  overflow: visible;
+  flex: 0 0 auto;
+  min-height: auto;
+  height: auto;
 }
 
-.aboutWindowContent::-webkit-scrollbar {
-  width: 0;
-  height: 0;
+.workWindowContent {
+  padding: 10px clamp(36px, 4.5vw, 72px) 32px !important;
 }
 
 .workWindow {
@@ -524,14 +536,29 @@
 }
 
 @media (max-width: 768px) {
-  .aboutWindow {
+  .aboutWindow,
+  .aboutWindow.contentHeightCard {
+    position: absolute !important;
     width: calc(100vw - 20px) !important;
     max-width: none !important;
-    height: calc(100dvh - 56px) !important;
+    height: auto !important;
+    min-height: auto !important;
+    bottom: auto !important;
+    right: auto !important;
     border-radius: 18px !important;
+    box-shadow:
+      0 18px 50px rgba(0, 0, 0, 0.18),
+      0 2px 10px rgba(0, 0, 0, 0.06) !important;
+    border: none !important;
+    animation: windowAppear 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .aboutWindow.windowMaximized {
     top: 42px !important;
     left: 10px !important;
-    right: 10px !important;
+    width: calc(100vw - 20px) !important;
+    height: auto !important;
+    border-radius: 18px !important;
   }
 
   .aboutTitlebar {
@@ -539,6 +566,10 @@
   }
 
   .aboutWindowContent {
+    padding: 4px 18px 24px 18px !important;
+  }
+
+  .workWindowContent {
     padding: 4px 18px 24px 18px !important;
   }
 }

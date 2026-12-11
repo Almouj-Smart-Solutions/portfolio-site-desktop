@@ -23,6 +23,34 @@
   --transition-slow: 500ms cubic-bezier(0.4,0,0.2,1);
   --max-w: 1400px;
   --gutter: clamp(1.5rem,5vw,4rem);
+  /* Window content type — preserve on phones/laptops; scale on large desktops */
+  --window-title: 13.5px;
+  --window-body: 12px;
+  --window-meta: 11px;
+  --window-cv-body: 10.5px;
+  --window-cv-title: 13px;
+}
+
+/* ~24–27" at common resolutions */
+@media (min-width: 1600px) {
+  :root {
+    --window-title: clamp(13.5px, 0.78vw, 16px);
+    --window-body: clamp(12px, 0.7vw, 15px);
+    --window-meta: clamp(11px, 0.62vw, 14px);
+    --window-cv-body: clamp(10.5px, 0.58vw, 13.5px);
+    --window-cv-title: clamp(13px, 0.72vw, 15.5px);
+  }
+}
+
+/* Larger / 27"+ and high-res desktops; capped for ultra-wide */
+@media (min-width: 1920px) {
+  :root {
+    --window-title: clamp(14.5px, 0.72vw, 17px);
+    --window-body: clamp(13px, 0.68vw, 16px);
+    --window-meta: clamp(12px, 0.58vw, 14.5px);
+    --window-cv-body: clamp(11.5px, 0.55vw, 14px);
+    --window-cv-title: clamp(14px, 0.68vw, 16.5px);
+  }
 }
 
 *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }

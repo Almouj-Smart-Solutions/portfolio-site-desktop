@@ -2,9 +2,11 @@
   display: flex;
   flex-direction: column;
   width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
   color: rgba(0, 0, 0, 0.75);
   font-family: var(--font-fira), "Fira Sans", system-ui, sans-serif;
-  font-size: 12px;
+  font-size: var(--window-body, 12px);
   line-height: 1.35;
   font-weight: 400;
   user-select: text;
@@ -123,7 +125,7 @@
 .colTitle,
 .colMeta,
 .colEssay {
-  font-size: 11px;
+  font-size: var(--window-meta, 11px);
   line-height: 1.4;
   color: rgba(0, 0, 0, 0.78);
 }
