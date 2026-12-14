@@ -163,12 +163,14 @@ jobs:
             PORT="${PORT:-80}"
             echo "Waiting for http://127.0.0.1:${PORT}/ …"
             ok=0
-            for i in $(seq 1 40); do
-              if curl -fsS --max-time 3 "http://127.0.0.1:${PORT}/" >/dev/null 2>&1; then
+            for i in $(seq 1 15); do
+              # First response on a 1GB VM can take well over 3s.
+              if curl -fsS --max-time 30 "http://127.0.0.1:${PORT}/" >/dev/null 2>&1; then
                 ok=1
                 break
               fi
-              sleep 3
+              echo "still starting ($i/15)"
+              sleep 5
             done
             if [ "$ok" -ne 1 ]; then
               echo "Health check failed"
