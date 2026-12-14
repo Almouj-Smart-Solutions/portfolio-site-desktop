@@ -1,5 +1,4 @@
-# Solo portfolio deploy — no reverse proxy.
-# Expose Next.js directly; put Cloudflare (or similar) in front for HTTPS if needed.
+# Solo portfolio. Next.js is published directly on port 80.
 services:
   web:
     image: ${IMAGE:-portfolio-site:local}
