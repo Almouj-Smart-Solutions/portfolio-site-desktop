@@ -90,8 +90,10 @@ jobs:
         run: |
           set -eu
           cp deploy/docker-compose.yml ./docker-compose.yml
+          mkdir -p nginx
+          cp deploy/nginx/nginx.conf deploy/nginx/entrypoint.sh nginx/
           cp /tmp/image/portfolio-site.tar.gz ./portfolio-site.tar.gz
-          ls -lh docker-compose.yml portfolio-site.tar.gz
+          ls -lh docker-compose.yml portfolio-site.tar.gz nginx
 
       - name: Upload bundle to VPS
         if: steps.gate.outputs.enabled == 'true'
@@ -100,7 +102,7 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          source: docker-compose.yml,portfolio-site.tar.gz
+          source: docker-compose.yml,portfolio-site.tar.gz,nginx
           target: /home/${{ secrets.VPS_USER }}/${{ env.REMOTE_DIR }}
           timeout: 10m
           overwrite: true
@@ -156,8 +158,23 @@ jobs:
             gunzip -c portfolio-site.tar.gz | docker load
             rm -f portfolio-site.tar.gz
 
-            SEED_FORCE= docker compose up -d --force-recreate --remove-orphans --no-build web
+            SEED_FORCE= docker compose up -d --force-recreate --remove-orphans --no-build web nginx
             docker image prune -f
+
+            if docker compose exec -T nginx test -s /etc/letsencrypt/live/p.mouj.om/fullchain.pem; then
+              echo "TLS certificate already present."
+            else
+              echo "Requesting Let's Encrypt certificate…"
+              docker compose --profile tools run --rm certbot certonly \
+                --webroot -w /var/www/certbot \
+                --agree-tos --register-unsafely-without-email --non-interactive \
+                --keep-until-expiring \
+                -d p.mouj.om -d www.p.mouj.om
+            fi
+            docker compose exec -T nginx sh -c 'ln -sfn /etc/letsencrypt/live/p.mouj.om/fullchain.pem /etc/nginx/certs/fullchain.pem && ln -sfn /etc/letsencrypt/live/p.mouj.om/privkey.pem /etc/nginx/certs/privkey.pem && nginx -s reload'
+            ( crontab -l 2>/dev/null | grep -v 'portfolio-site cert renew' || true
+              echo '17 3 * * * cd "$HOME/sites/portfolio" && docker compose --profile tools run --rm certbot renew --webroot -w /var/www/certbot --quiet && docker compose exec -T nginx nginx -s reload # portfolio-site cert renew'
+            ) | crontab -
 
             PORT="$(grep -E '^WEB_PORT=' .env | cut -d= -f2- || true)"
             PORT="${PORT%%$'\r'}"
